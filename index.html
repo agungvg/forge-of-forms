@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FORGE OF FORMS — Chapter Zero</title>
+<meta name="description" content="A 3–5 minute browser game: decode a customer's riddle, choose your prompt, forge a 3D relic, deliver it before the moon sets. Built for Tripothon S1.5 Game Jam: Chapter Zero.">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top"><img src="assets/logo.png" alt="" width="38" height="38"><span>FORGE&nbsp;OF&nbsp;FORMS</span></a>
+  <nav>
+    <a href="#play">Play</a><a href="#how">How</a><a href="#tripo">Tripo</a><a href="#board">Board</a>
+  </nav>
+  <div class="toggles">
+    <button id="soundBtn" class="iconbtn" aria-pressed="false" title="Sound on/off">♪</button>
+    <button id="motionBtn" class="iconbtn" aria-pressed="false" title="Reduce motion">◐</button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO = playable scene -->
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">CHAPTER ZERO · A PROMPT-TO-3D FORGE GAME</p>
+      <h1>Read the riddle.<br>Forge the relic.</h1>
+      <p class="lede">Eight customers visit the Moon Atelier before dawn. Each describes a
+      3D relic in riddles — never by name. Decode form, material and aura, spend your
+      prompt wisely, and deliver before their patience runs out.</p>
+      <div class="cta-row">
+        <button id="playBtn" class="btn btn-gold magnetic">▶&nbsp; Start the shift</button>
+        <a class="btn btn-ghost" href="#freeforge">Free Forge ↓</a>
+      </div>
+      <div class="stats" aria-label="Game facts">
+        <div><strong data-count="8">0</strong><span>orders / shift</span></div>
+        <div><strong data-count="64">0</strong><span>relic combinations</span></div>
+        <div><strong data-count="4">0</strong><span>minutes to dawn</span></div>
+        <div><strong data-count="0">0</strong><span>sign-ups needed</span></div>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <canvas id="heroCanvas" width="520" height="520" aria-label="A rotating forged relic"></canvas>
+      <p class="stage-caption" id="heroCaption">Demo Forge relic — procedural, generated in your browser</p>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+
+  <!-- GAME -->
+  <section id="play" class="game card">
+    <div class="hud">
+      <div class="hud-item">🪙 <strong id="hudCoins">0</strong></div>
+      <div class="hud-item">Order <strong id="hudOrder">–/8</strong></div>
+      <div class="hud-item">Combo <strong id="hudCombo">×0</strong></div>
+      <div class="hud-item">Reforges <strong id="hudEnergy">◆◆◆</strong></div>
+      <div class="hud-item timer"><span id="hudTimer">--</span><div class="timerbar"><i id="timerFill"></i></div></div>
+    </div>
+
+    <div id="screenStart" class="screen">
+      <img src="assets/logo.png" alt="Forge of Forms coin logo" class="biglogo" width="120" height="120">
+      <h2>The Moon Atelier opens at dusk.</h2>
+      <p>Guest play, no account. One shift ≈ 3–5 minutes. Perfect forges build your combo;
+      you have <strong>3 reforges</strong> for the whole shift — spend them like gold.</p>
+      <button id="startBtn" class="btn btn-gold magnetic">▶&nbsp; Open the atelier</button>
+      <p class="fine">Seed of the day: <code id="seedLabel"></code> — same shift for everyone today.</p>
+    </div>
+
+    <div id="screenOrder" class="screen hidden">
+      <div class="order-head">
+        <div class="avatar" id="custAvatar">S</div>
+        <div>
+          <h2 id="custName">Customer</h2>
+          <p id="custRole" class="muted"></p>
+        </div>
+        <div class="reward">Reward<br><strong id="custReward">0 🪙</strong></div>
+      </div>
+      <blockquote class="riddle" id="riddle"></blockquote>
+
+      <div class="forge-row">
+        <div class="chips-col">
+          <h3>1 · Form</h3><div class="chips" id="chipsForm"></div>
+          <h3>2 · Material</h3><div class="chips" id="chipsMaterial"></div>
+          <h3>3 · Aura</h3><div class="chips" id="chipsAura"></div>
+          <p class="promptline">Your prompt: <code id="promptPreview">…</code></p>
+          <button id="forgeBtn" class="btn btn-gold magnetic" disabled>⚒&nbsp; FORGE IT</button>
+        </div>
+        <div class="stage-col">
+          <canvas id="gameCanvas" width="440" height="440" aria-label="Forged relic preview"></canvas>
+          <p class="stage-caption" id="forgeStatus">The crucible is cold. Choose a form, a material, an aura.</p>
+          <div id="resultBox" class="hidden">
+            <p id="resultText"></p>
+            <div class="cta-row">
+              <button id="deliverBtn" class="btn btn-gold">Deliver ✓</button>
+              <button id="reforgeBtn" class="btn btn-ghost">Reforge ◆</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screenEnd" class="screen hidden">
+      <p class="kicker">DAWN BREAKS OVER THE ATELIER</p>
+      <h2 id="endTitle">Shift complete</h2>
+      <p class="stars" id="endStars"></p>
+      <div class="stats center">
+        <div><strong id="endCoins">0</strong><span>coins earned</span></div>
+        <div><strong id="endPerfect">0/8</strong><span>perfect forges</span></div>
+        <div><strong id="endBest">×0</strong><span>best combo</span></div>
+      </div>
+      <p id="endLine" class="lede"></p>
+      <div class="cta-row center">
+        <button id="shareBtn" class="btn btn-gold">⬇ Share card (PNG)</button>
+        <button id="againBtn" class="btn btn-ghost">↻ Another shift</button>
+      </div>
+      <canvas id="shareCanvas" width="1080" height="1350" class="hidden"></canvas>
+    </div>
+  </section>
+
+  <!-- FREE FORGE -->
+  <section id="freeforge" class="card">
+    <p class="kicker">FREE FORGE · SANDBOX</p>
+    <h2>Type a prompt. Watch it become a relic.</h2>
+    <p class="muted">This is the game's core verb, unplugged from the clock. In this build the
+    Demo Forge generates a procedural relic from your words, deterministically — the same prompt
+    always forges the same relic. The Tripo adapter below swaps in real Tripo-generated GLB assets.</p>
+    <div class="free-row">
+      <input id="freeInput" type="text" maxlength="80" placeholder="e.g. a tiny lighthouse for a homesick comet" aria-label="Your prompt">
+      <button id="freeBtn" class="btn btn-gold">⚒ Forge</button>
+    </div>
+    <div class="free-stage">
+      <canvas id="freeCanvas" width="360" height="360" aria-label="Free forge relic"></canvas>
+      <div>
+        <h3 id="freeName">Nothing forged yet</h3>
+        <p id="freeMeta" class="muted">Your collection lives in this browser.</p>
+        <div id="gallery" class="gallery"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCROLL STORY -->
+  <section id="how" class="story">
+    <article class="reveal"><span class="num">01</span><h2>Decode</h2>
+      <p>No customer ever says “jade orb with ember aura”. They say <em>“round as a full moon,
+      green as a river stone, sparks like campfire fireflies.”</em> Reading is the first mechanic.</p></article>
+    <article class="reveal"><span class="num">02</span><h2>Forge</h2>
+      <p>Your three prompt chips are the whole spell. Hit FORGE and the crucible parses, sculpts,
+      paints and polishes — the same pipeline a text-to-3D model runs, compressed into one held breath.</p></article>
+    <article class="reveal"><span class="num">03</span><h2>Deliver</h2>
+      <p>Perfect match pays reward + time + combo. Two of three still earns. One of three earns a
+      polite smile and very few coins. Three reforges per shift keep every mistake interesting.</p></article>
+  </section>
+
+  <!-- TRIPO, HONESTLY -->
+  <section id="tripo" class="card">
+    <p class="kicker">BUILT FOR TRIPOTHON S1.5 · CHAPTER ZERO</p>
+    <h2>Tripo integration — honest status</h2>
+    <div class="tripo-grid">
+      <div>
+        <h3>What runs today</h3>
+        <ul>
+          <li><strong>Demo Forge</strong> — procedural in-browser relic generator (labelled everywhere it appears).</li>
+          <li><strong>Tripo adapter</strong> — <code>tools/tripo_generate.py</code> calls the real Tripo API
+          (<code>POST /v3/generation/text-to-model</code>, poll <code>GET /v3/tasks/{id}</code>) with
+          <code>TRIPO_API_KEY</code> from the environment, downloads GLBs into <code>assets/tripo/</code>.</li>
+          <li><strong>Asset manifest</strong> — <code>assets/tripo/manifest.json</code> is loaded by this page;
+          generated GLBs appear in the list below the moment they exist.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What is NOT claimed</h3>
+        <ul>
+          <li>No Tripo account/API key was available when this package was built, so
+          <strong>no Tripo-generated asset is in this build yet</strong> and no usage proof is faked.</li>
+          <li>Next step (solo dev, ~15 min): register on the event page, claim the 25,000 credits,
+          generate the six listed relics in Tripo Studio or via the adapter, screenshot the proof,
+          drop the GLBs in — the game picks them up from the manifest.</li>
+        </ul>
+        <p class="fine">Exact prompts + steps: <code>TRIPO-ASSETS.md</code> in the repo.</p>
+      </div>
+    </div>
+    <h3>Tripo assets in this build</h3>
+    <ul id="tripoAssets" class="asset-list"><li class="muted">Checking manifest…</li></ul>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section id="board" class="card">
+    <p class="kicker">ATELIER BOARD</p>
+    <h2>Best shifts on this device</h2>
+    <ol id="boardList" class="board"></ol>
+    <p class="fine">Local only — no account, no tracking. Beat your own dawn.</p>
+  </section>
+
+  <footer>
+    <img src="assets/logo.png" alt="" width="44" height="44">
+    <p><strong>FORGE OF FORMS — Chapter Zero</strong> · solo build by Agung Premana (agungvg) ·
+    Tripothon S1.5 Game Jam · Casual &amp; Simulation track (Puzzle &amp; Strategy alternate)</p>
+    <p class="fine">Original game. Demo Forge assets are procedural and labelled; Tripo assets slot in via the manifest. No wallet, no sign-up, works offline after load.</p>
+  </footer>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

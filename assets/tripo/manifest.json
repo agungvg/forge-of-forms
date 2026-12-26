@@ -1,0 +1,1 @@
+{"assets":[],"note":"Empty on purpose: no Tripo account/API key was available when this package was built (2026-12-26), so no Tripo asset is claimed. Run tools/tripo_generate.py with TRIPO_API_KEY set (or generate in Tripo Studio and add entries here) and the game page lists the GLBs automatically. See TRIPO-ASSETS.md."}
